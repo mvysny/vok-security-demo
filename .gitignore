@@ -12,3 +12,4 @@ src/main/frontend/generated
 bin
 .classpath
 .project
+src/main/bundles/prod.bundle
