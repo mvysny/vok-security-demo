@@ -28,6 +28,18 @@ tasks.withType<Test> {
     }
 }
 
+// Skipped where git or .git is missing: the Docker build, a ZIP download, the Windows CI runner
+// (whose binary is git.exe). CI's design-tripwires job runs the script regardless.
+val canRunTripwires = file(".git").exists() &&
+        System.getenv("PATH").orEmpty().split(File.pathSeparator).any { File(it, "git").canExecute() }
+val verifyDesignTripwires: TaskProvider<Exec> = tasks.register<Exec>("verifyDesignTripwires") {
+    group = "verification"
+    description = "Runs design/verify_design_tripwires.sh"
+    onlyIf("needs a git checkout and git on the PATH") { canRunTripwires }
+    commandLine("bash", "design/verify_design_tripwires.sh")
+}
+tasks.check { dependsOn(verifyDesignTripwires) }
+
 dependencies {
     // Vaadin-related dependencies
     implementation(libs.vaadin.core) {
