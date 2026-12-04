@@ -13,3 +13,4 @@ bin
 .classpath
 .project
 src/main/bundles
+.playwright-mcp/

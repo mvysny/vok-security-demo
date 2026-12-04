@@ -7,7 +7,7 @@
 Demonstrates a secured Vaadin-on-Kotlin-based application. Uses [Vaadin Simple Security](https://github.com/mvysny/vaadin-simple-security)
 library. Requires Java 21+.
 
-The project [online demo](https://v-herd.eu/vok-security-demo).
+The project [online demo](https://vok-security-demo.v-herd.app), hosted on [v-herd.app](https://mvysny.github.io/shepherd-traefik/user/).
 
 # Preparing Environment
 

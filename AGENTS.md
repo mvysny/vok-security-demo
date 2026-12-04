@@ -28,6 +28,7 @@ Every fact lives in exactly one of these; the others link to it.
 - **Table and column names in `db/migration/*.sql` match the ktorm `Table` names case-exactly** (`hashedPassword`). ktorm quotes identifiers, and the H2 URL's `DATABASE_TO_UPPER=FALSE` is what keeps H2 from upper-casing the DDL's.
 - **`AppShell` is the one `AppShellConfigurator`; app-shell annotations (`@PWA`, `@Push`, `@Viewport`, …) go on it.** Vaadin refuses to start with a second implementor, or with such an annotation on any other class.
 - **`src/main/resources/webapp/ROOT` stays.** Vaadin Boot finds the webapp folder by that marker and fails startup without it.
+- **`settings.gradle.kts` keeps `rootProject.name = "vok-security-demo"`.** The `Procfile` starts `build/install/vok-security-demo/bin/vok-security-demo` and the Dockerfile unpacks `vok-security-demo.tar`; without the line, both names become the checkout folder's.
 
 ## Module map
 
@@ -49,6 +50,7 @@ Every fact lives in exactly one of these; the others link to it.
 - **Dependency versions live in `gradle/libs.versions.toml`**; only the Kotlin plugin's sits in `build.gradle.kts`.
 - **Tests: Karibu-Testing, no browser, never Jetty.** Extend `AbstractAppTest` (runs `Bootstrap` per class, `MockVaadin` per test); `login("user")` / `login("admin")` signs in a seeded user; a test reading an access-denied message branches on `isProductionMode`, since CI runs the tests in production mode, where the message is empty.
 - **Logging: SLF4J to slf4j-simple**, levels in `src/main/resources/simplelogger.properties`; quiet a chatty dependency there by its logger name, never by raising the default level.
+- **Hosted on [v-herd.app](https://mvysny.github.io/shepherd-traefik/user/)**, which builds the pushed commit with the Heroku Gradle buildpack and ignores the Dockerfile: `./gradlew stage` (the task name turns production mode on), then the `Procfile`'s `web:` line, on `$PORT` through `SERVER_PORT`; `system.properties` pins JDK 21. The Procfile's `-Xmx200m` fits the 256 MB memory limit set in the v-herd admin; change them together.
 
 ## Commands
 
@@ -59,6 +61,8 @@ Every fact lives in exactly one of these; the others link to it.
 ./gradlew test --tests 'com.vaadin.securitydemo.admin.AdminRouteTest.User should not see AdminView'   # one test
 ./gradlew clean build -Pvaadin.productionMode   # production build, no vaadin-dev: build/distributions/vok-security-demo.zip, a runner script plus all jars
 unzip build/distributions/vok-security-demo.zip && vok-security-demo/bin/vok-security-demo   # run the production build
+./gradlew clean stage                        # v-herd.app's build: production mode, the app in build/install/vok-security-demo/
+env SERVER_PORT=8080 JAVA_OPTS=-Xmx200m build/install/vok-security-demo/bin/vok-security-demo   # run it as the Procfile does
 docker build -t test/vok-security-demo:latest .   # multi-stage: the builder stage runs the production build
 docker run --rm -ti -p8080:8080 test/vok-security-demo
 design/verify_design_tripwires.sh            # the doc-layer checks alone

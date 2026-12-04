@@ -3,7 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    kotlin("jvm") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
     application
     alias(libs.plugins.vaadin)
 }
@@ -39,6 +39,20 @@ val verifyDesignTripwires: TaskProvider<Exec> = tasks.register<Exec>("verifyDesi
     commandLine("bash", "design/verify_design_tripwires.sh")
 }
 tasks.check { dependsOn(verifyDesignTripwires) }
+
+// v-herd.app builds with `./gradlew stage`, so that task name switches production mode on and
+// `./gradlew run` stays a dev build. `-Pvaadin.productionMode` overrides this either way.
+// Must precede `dependencies`, which reads the effective mode to exclude vaadin-dev.
+vaadin {
+    productionMode = gradle.startParameter.taskNames.contains("stage")
+}
+
+// What v-herd.app's Gradle buildpack runs; the Procfile starts the result.
+tasks.register("stage") {
+    group = "build"
+    description = "Builds the production app into build/install/, for v-herd.app"
+    dependsOn(tasks.installDist)
+}
 
 dependencies {
     // Vaadin-related dependencies
